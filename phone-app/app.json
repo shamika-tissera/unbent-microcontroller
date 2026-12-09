@@ -1,0 +1,16 @@
+{
+  "expo": {
+    "name": "Unbent Remote",
+    "slug": "unbent-remote",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "ios": {
+      "bundleIdentifier": "com.shamikatissera.unbentremote",
+      "infoPlist": { "NSBluetoothAlwaysUsageDescription": "Unbent Remote uses Bluetooth to control the Unbent dock." }
+    },
+    "android": { "package": "com.shamikatissera.unbentremote" },
+    "plugins": [
+      ["react-native-ble-plx", { "isBackgroundEnabled": false, "bluetoothAlwaysPermission": "Unbent Remote uses Bluetooth to control the Unbent dock." }]
+    ]
+  }
+}

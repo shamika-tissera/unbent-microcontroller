@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unbent</title>
+<style>
+  :root { --navy: #152657; --gold: #F5B800; --red: #d64545; --ink: #1b1b1f; --mute: #6b6f7a; --soft: #f4f5f8; --line: #e3e5ea; --green: #2e8b57; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color: var(--ink); background: #fff; }
+  .wrap { max-width: 640px; margin: 0 auto; padding: 28px 22px 60px; }
+  header { display: flex; align-items: center; justify-content: space-between; }
+  .logo { font-size: 30px; font-weight: 800; color: var(--navy); letter-spacing: -0.5px; }
+  .logo span { color: var(--gold); }
+  .conn { font-size: 14px; color: var(--mute); display: flex; align-items: center; gap: 8px; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: #c4c7cf; }
+  .conn.on .dot { background: var(--green); }
+  .conn.sim .dot { background: var(--gold); }
+  button { font: inherit; cursor: pointer; border: 0; background: none; color: inherit; }
+  button:disabled { opacity: .35; cursor: default; }
+  .link { color: var(--navy); font-size: 15px; text-decoration: underline; text-underline-offset: 3px; padding: 4px; }
+
+  .hero { text-align: center; margin: 54px 0 34px; }
+  .msg { font-size: 34px; font-weight: 700; line-height: 1.2; min-height: 82px; }
+  .sub { font-size: 18px; color: var(--mute); margin-top: 10px; min-height: 24px; }
+  .track { display: flex; justify-content: center; gap: 10px; margin-top: 26px; flex-wrap: wrap; }
+  .track span { font-size: 14px; color: var(--mute); padding: 6px 12px; border-radius: 999px; background: var(--soft); transition: all .2s; }
+  .track span.on { background: var(--navy); color: #fff; }
+  .track span.done { background: #e6f2eb; color: var(--green); }
+
+  .main { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .main button { padding: 26px 10px; font-size: 21px; font-weight: 700; border-radius: 20px; background: var(--navy); color: #fff; }
+  .main button.alt { background: #fff; color: var(--navy); border: 2px solid var(--navy); }
+  .stop { display: block; margin: 16px auto 0; padding: 14px 44px; font-size: 18px; font-weight: 700; border-radius: 999px; background: var(--red); color: #fff; }
+  .connect { display: block; width: 100%; padding: 22px; font-size: 20px; font-weight: 700; border-radius: 20px; background: var(--navy); color: #fff; }
+  .small { text-align: center; margin-top: 14px; font-size: 15px; color: var(--mute); }
+
+  .panel { margin-top: 34px; border-top: 1px solid var(--line); padding-top: 18px; }
+  .panel-toggle { display: flex; gap: 20px; justify-content: center; }
+  .adjust { display: none; margin-top: 18px; }
+  .adjust.show { display: block; }
+  .pair { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .pair .name { font-size: 17px; }
+  .pair .btns { display: flex; gap: 8px; }
+  .pill { padding: 10px 16px; border-radius: 999px; background: var(--soft); font-size: 15px; font-weight: 600; }
+  .pill:hover:not(:disabled) { background: #e8eaf0; }
+  #log { display: none; margin-top: 16px; max-height: 260px; overflow-y: auto; background: var(--soft); border-radius: 14px; padding: 12px 14px; font-size: 14px; line-height: 1.5; color: #444; }
+  #log.show { display: block; }
+  #log .me { color: var(--navy); font-weight: 600; }
+
+  .sheet { position: fixed; inset: 0; background: rgba(20, 24, 40, .35); display: none; align-items: center; justify-content: center; padding: 20px; }
+  .sheet.show { display: flex; }
+  .card { background: #fff; border-radius: 22px; padding: 30px 28px 24px; max-width: 460px; width: 100%; text-align: center; }
+  .card h3 { margin: 0 0 6px; font-size: 15px; color: var(--mute); font-weight: 600; }
+  .card p { font-size: 22px; font-weight: 700; margin: 6px 0 22px; line-height: 1.3; }
+  .card button { padding: 14px 40px; font-size: 18px; font-weight: 700; border-radius: 999px; background: var(--navy); color: #fff; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">Unbent<span>.</span></div>
+    <div class="conn" id="conn"><span class="dot"></span><span id="connText">Not connected</span></div>
+  </header>
+
+  <div class="hero">
+    <div class="msg" id="msg">Hi there.</div>
+    <div class="sub" id="sub">Plug the dock into this laptop to get started.</div>
+    <div class="track" id="track">
+      <span>Foot in</span><span>Tightening</span><span>Shoehorn up</span><span>Done</span>
+    </div>
+  </div>
+
+  <div id="off">
+    <button class="connect" id="usb">Connect the dock</button>
+    <div class="small">Or <button class="link" id="sim">try it without the dock</button></div>
+  </div>
+
+  <div id="onArea" style="display:none">
+    <div class="main">
+      <button class="c" data-cmd="c1">Put shoe on</button>
+      <button class="c alt" data-cmd="f">Take shoe off</button>
+    </div>
+    <button class="stop" id="stopBtn">Stop</button>
+
+    <div class="panel">
+      <div class="panel-toggle">
+        <button class="link" id="adjBtn">Adjust</button>
+        <button class="link" id="logBtn">Show messages</button>
+        <button class="link" id="disc">Disconnect</button>
+      </div>
+      <div class="adjust" id="adjust">
+        <div class="pair"><span class="name">Laces</span><span class="btns">
+          <button class="pill c" data-cmd="t1">A bit tighter</button><button class="pill c" data-cmd="t-1">A bit looser</button></span></div>
+        <div class="pair"><span class="name">Motor head</span><span class="btns">
+          <button class="pill c" data-cmd="m0.05">Up</button><button class="pill c" data-cmd="m-0.05">Down</button></span></div>
+        <div class="pair"><span class="name">Shoehorn</span><span class="btns">
+          <button class="pill c" data-cmd="s10">Up</button><button class="pill c" data-cmd="s-10">Down</button></span></div>
+        <div class="pair"><span class="name">Heel sensor</span><span class="btns">
+          <button class="pill c" data-cmd="k">Set it up</button></span></div>
+        <div class="pair"><span class="name">Demo run</span><span class="btns">
+          <button class="pill c" data-cmd="c10">Run 10 times</button></span></div>
+      </div>
+      <div id="log"></div>
+    </div>
+  </div>
+</div>
+
+<div class="sheet" id="sheet">
+  <div class="card">
+    <h3>Setting up the heel sensor</h3>
+    <p id="sheetMsg"></p>
+    <button id="nextBtn">Done, next</button>
+  </div>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let mode = null, port = null, writer = null, reader = null, cycles = { ok: 0, n: 0, target: 1 };
+
+/* What the dock says, turned into what a person would say */
+const SAY = [
+  [/^Cycle (\d+): put your foot in/, (m) => [cycles.target > 1 ? "Round " + m[1] + ". Step in." : "Step in whenever you're ready.", "Push your heel down onto the pad.", "foot", true]],
+  [/^Foot in/, () => ["Got your foot.", "Bringing the motor down onto your shoe.", "tight"]],
+  [/^Tightening/, () => ["Tightening your laces.", "This takes about 20 seconds.", "tight"]],
+  [/^Raising the motor/, () => ["Laces are snug.", "Moving the motor out of the way.", "tight"]],
+  [/^Lifting the shoehorn/, () => ["You're all set.", "Lift your foot out and walk off.", "horn"]],
+  [/^Done\./, () => cycles.target > 1 ? ["Finished " + cycles.n + " rounds.", cycles.ok + " of " + cycles.n + " went the whole way.", "done", false] : ["All done. Enjoy your walk.", "", "done", false]],
+  [/^Stopped\./, () => ["Stopped.", "Everything stays where it is.", null, false]],
+  [/^Put your heel on the sensor to take/, () => ["Ready to take it off.", "Put your heel back on the pad.", "foot", true]],
+  [/^Loosening/, () => ["Got you.", "Bringing the motor down.", "tight", true]],
+  [/^Letting the laces out/, () => ["Loosening your laces.", "Almost there.", "tight"]],
+  [/^Loose\./, () => ["Laces are loose.", "Slide your foot out.", "done", false]],
+  [/^Nothing to loosen/, () => ["Your laces are already loose.", "", null, false]],
+  [/No foot\. Cancelled/, () => ["No foot came in, so I stopped.", "Press a button to try again.", null, false]],
+  [/^Calibrated/, () => ["Heel sensor is set.", "You're good to go.", null, false]],
+  [/WARNING: small difference/, () => ["The sensor barely noticed your heel.", "Try setting it up again and press down harder.", null, false]],
+  [/dock ready/i, () => ["Ready when you are.", "Press Put shoe on to start.", null, false]],
+];
+
+function show(msg, sub, stage) {
+  $("msg").textContent = msg; $("sub").textContent = sub || "";
+  const order = ["foot", "tight", "horn", "done"], i = order.indexOf(stage);
+  document.querySelectorAll("#track span").forEach((el, k) => {
+    el.classList.toggle("on", i >= 0 && k === i && stage !== "done");
+    el.classList.toggle("done", i >= 0 && (k < i || stage === "done"));
+  });
+}
+function setBusy(b) { document.querySelectorAll("button.c").forEach((x) => x.disabled = !mode || b); }
+
+function hear(line) {
+  addLog(line);
+  if (/press Next/i.test(line)) { $("sheetMsg").textContent = friendly(line); $("sheet").classList.add("show"); return; }
+  if (/^Calibrated|threshold=|Stopped\./.test(line)) $("sheet").classList.remove("show");
+  let m;
+  if ((m = line.match(/^CSV,\d+,(true|false),[\d.]*,[\d.]*,(true|false)/))) { cycles.n++; if (m[1] === "true" && m[2] === "true") cycles.ok++; }
+  for (const [re, f] of SAY) {
+    if ((m = line.match(re))) { const [a, b, st, bz] = f(m); show(a, b, st); if (bz !== undefined) setBusy(bz); break; }
+  }
+}
+function friendly(line) {
+  if (/EMPTY shoe/.test(line)) return "Leave the shoe on the pad with no foot in it.";
+  if (/foot in, press down/.test(line)) return "Now put your foot in and press down with your heel.";
+  if (/Take your foot out/.test(line)) return "Great. Now take your foot out.";
+  return line.replace(/,? then press Next\.?/i, ".");
+}
+function addLog(line, me) {
+  if (/^\d{1,4}$/.test(line.trim()) || /^CSV/.test(line)) return;
+  const d = document.createElement("div"); if (me) d.className = "me"; d.textContent = me ? "You: " + line : line;
+  $("log").appendChild(d); $("log").scrollTop = $("log").scrollHeight;
+}
+
+function setMode(how) {
+  mode = how;
+  $("conn").className = "conn" + (how === "Practice" ? " sim" : how ? " on" : "");
+  $("connText").textContent = how === "Practice" ? "Practice, no dock" : how ? "Connected" : "Not connected";
+  $("off").style.display = how ? "none" : "block";
+  $("onArea").style.display = how ? "block" : "none";
+  setBusy(false);
+  if (!how) show("Hi there.", "Plug the dock into this laptop to get started.");
+}
+setMode(null);
+
+async function send(cmd) {
+  if (!mode) return;
+  if (cmd[0] === "c") cycles = { ok: 0, n: 0, target: +cmd.slice(1) || 1 };
+  try {
+    if (mode === "USB") await writer.write(new TextEncoder().encode(cmd + "\n"));
+    else if (mode === "Practice") sim(cmd);
+    if (cmd !== "n") addLog(cmd, true);
+  } catch (e) { show("I lost the dock.", "Check the USB cable and connect again."); }
+}
+
+$("usb").onclick = async () => {
+  if (!("serial" in navigator)) { show("This browser can't talk to the dock.", "Open this page in Chrome or Edge."); return; }
+  try {
+    port = await navigator.serial.requestPort();
+    await port.open({ baudRate: 115200 });
+    writer = port.writable.getWriter();
+    setMode("USB"); read();
+    show("Ready when you are.", "Press Put shoe on to start.");
+  } catch (e) { show("Couldn't connect.", "Close the Arduino Serial Monitor, then try again."); }
+};
+async function read() {
+  const dec = new TextDecoder(); let buf = "";
+  reader = port.readable.getReader();
+  try {
+    while (true) {
+      const { value, done } = await reader.read(); if (done) break;
+      buf += dec.decode(value, { stream: true }); let i;
+      while ((i = buf.indexOf("\n")) >= 0) { const l = buf.slice(0, i).replace(/\r$/, ""); buf = buf.slice(i + 1); if (l.trim()) hear(l); }
+    }
+  } catch (e) { setMode(null); show("I lost the dock.", "Check the USB cable and connect again."); }
+  finally { try { reader.releaseLock(); } catch (_) {} }
+}
+$("disc").onclick = async () => {
+  try { if (mode === "USB") { await reader?.cancel(); writer?.releaseLock(); await port.close(); } } catch (_) {}
+  stopSim(); setMode(null);
+};
+$("sim").onclick = () => { setMode("Practice"); show("Ready when you are.", "Practice mode. The dock won't move."); };
+
+document.querySelectorAll("button.c[data-cmd]").forEach((b) => b.onclick = () => send(b.dataset.cmd));
+$("stopBtn").onclick = () => send("x");
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && mode) send("x"); });
+$("nextBtn").onclick = () => { $("sheet").classList.remove("show"); send("n"); };
+$("adjBtn").onclick = () => { $("adjust").classList.toggle("show"); $("adjBtn").textContent = $("adjust").classList.contains("show") ? "Hide adjust" : "Adjust"; };
+$("logBtn").onclick = () => { $("log").classList.toggle("show"); $("logBtn").textContent = $("log").classList.contains("show") ? "Hide messages" : "Show messages"; };
+
+/* Practice mode: answers the way the dock would */
+let T = [], wound = 0, nextFn = null;
+function later(line, ms) { T.push(setTimeout(() => mode === "Practice" && hear(line), ms)); }
+function stopSim() { T.forEach(clearTimeout); T = []; nextFn = null; }
+function sim(cmd) {
+  const c = cmd[0], v = parseFloat(cmd.slice(1));
+  if (c === "x") { stopSim(); later("Stopped.", 100); return; }
+  if (c === "n") { const f = nextFn; nextFn = null; f && f(); return; }
+  if (c === "k") {
+    later("Put the EMPTY shoe on the sensor, then press Next.", 100);
+    nextFn = () => { later("Now put your foot in, press down with your heel, then press Next.", 100);
+      nextFn = () => { later("empty=60 foot=880 threshold=470", 100); later("Take your foot out, then press Next.", 200);
+        nextFn = () => later("Calibrated.", 100); }; };
+    return;
+  }
+  if (c === "c") {
+    let t = 100; const n = v || 1;
+    for (let k = 1; k <= n; k++) {
+      later("Cycle " + k + ": put your foot in.", t += 200);
+      later("Foot in. Lowering the motor onto the reel.", t += 2500);
+      later("Tightening.", t += 1500);
+      later("Raising the motor.", t += 4000);
+      later("Lifting the shoehorn. Step out.", t += 1500);
+      later("CSV," + k + ",true,2.1,18.4,true", t += 2500);
+      T.push(setTimeout(() => { wound += 5; }, t));
+    }
+    later("Done.", t += 400); return;
+  }
+  if (c === "f") { later("Put your heel on the sensor to take the shoe off.", 100); T.push(setTimeout(() => sim("o"), 2500)); return; }
+  if (c === "o") {
+    if (wound < 0.05) return later("Nothing to loosen (count is 0).", 100);
+    later("Loosening: lowering the motor onto the reel.", 100); later("Letting the laces out (" + wound.toFixed(1) + " turns).", 1500);
+    later("Loose. Step out.", 5000); T.push(setTimeout(() => wound = 0, 5000)); return;
+  }
+  if (c === "t") { wound += v; later("reel turn took " + (Math.abs(v) * 3.7).toFixed(1) + " s, wound in " + wound.toFixed(2), 800); return; }
+  if (c === "m") return later("lift moved", 300);
+  if (c === "s") return later("shoehorn moved", 300);
+}
+</script>
+</body>
+</html>
